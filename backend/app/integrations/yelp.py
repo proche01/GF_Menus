@@ -29,19 +29,45 @@ class YelpBusiness:
 
 
 class YelpClient:
-    """Client for the Yelp Fusion API with retry logic."""
+    """Client for the Yelp Places/Fusion API (and shared auth with Yelp AI API)."""
+
+    # Yelp gateway validates: Authorization matches ^Bearer [A-Za-z0-9\-_]{128}$
+    # (same rule for Fusion/Places v3 AND AI chat). Truncated keys fail before
+    # the product endpoint is even checked.
+    EXPECTED_API_KEY_LEN = 128
 
     def __init__(self, api_key: str | None = None):
         settings = get_settings()
-        self.api_key = api_key or settings.yelp_api_key
+        raw = (api_key or settings.yelp_api_key or "").strip()
+        # Allow pasting "Bearer <key>" by mistake
+        if raw.lower().startswith("bearer "):
+            raw = raw[7:].strip()
+        self.api_key = raw
         self._client: httpx.AsyncClient | None = None
+        self._warn_if_key_malformed()
+
+    def _warn_if_key_malformed(self) -> None:
+        if not self.api_key:
+            logger.warning("Yelp API key is empty")
+            return
+        if len(self.api_key) != self.EXPECTED_API_KEY_LEN:
+            logger.warning(
+                "Yelp API key length is %d; Yelp requires exactly %d chars "
+                "(Places/Fusion and AI API share this auth rule). "
+                "Copy the full key from https://www.yelp.com/developers/v3/manage_app",
+                len(self.api_key),
+                self.EXPECTED_API_KEY_LEN,
+            )
 
     async def _get_client(self) -> httpx.AsyncClient:
         if self._client is None or self._client.is_closed:
             self._client = httpx.AsyncClient(
                 timeout=httpx.Timeout(30.0),
                 limits=httpx.Limits(max_connections=20, max_keepalive_connections=10),
-                headers={"Authorization": f"Bearer {self.api_key}"},
+                headers={
+                    "Authorization": f"Bearer {self.api_key}",
+                    "Accept": "application/json",
+                },
             )
         return self._client
 
