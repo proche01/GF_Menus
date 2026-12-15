@@ -34,6 +34,13 @@ class Settings(BaseSettings):
     # Yelp Fusion API
     yelp_api_key: str = ""
 
+    # Geoapify Places API (GF-tagged catering discovery; ~1 credit/lookup)
+    geoapify_api_key: str = ""
+    geoapify_categories: str = "catering"
+    geoapify_conditions: str = "gluten_free"
+    # Prefer Geoapify GF hits before Google/Yelp when a key is configured.
+    discovery_prefer_geoapify_gf: bool = True
+
     # OpenAI
     openai_api_key: str = ""
     # Prefer mini for free-tier / low-cost testing; override to gpt-4o in prod.
