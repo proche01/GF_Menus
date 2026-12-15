@@ -208,10 +208,11 @@ async def _discover_and_store(
             finally:
                 await google_client.close()
 
-        # --- Yelp (optional fill) ---
+        # --- Yelp (optional fill; merge yelp_id onto existing name matches) ---
         if len(new_ids) < max_restaurants:
             yelp_client = YelpClient()
             try:
+                # Keep Yelp page small to conserve Fusion free-tier quota
                 businesses = await yelp_client.search_businesses(
                     latitude,
                     longitude,
@@ -224,6 +225,7 @@ async def _discover_and_store(
                     ).scalar_one_or_none()
 
                     if existing is None:
+                        # Check if same restaurant was already added via Geoapify/Google
                         name_match = session.execute(
                             select(Restaurant).where(
                                 Restaurant.name == biz.name,

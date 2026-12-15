@@ -54,7 +54,6 @@ class Settings(BaseSettings):
     # Skip Yelp photo downloads during low-usage tests (Yelp search still used for discovery).
     scrape_yelp_photos: bool = False
 
-
     # CORS
     cors_origins: list[str] = ["http://localhost:3000"]
 
