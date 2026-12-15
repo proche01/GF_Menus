@@ -26,9 +26,11 @@ def _to_response(restaurant, latitude: float = 0.0, longitude: float = 0.0) -> R
         slug=restaurant.slug,
         google_place_id=restaurant.google_place_id,
         yelp_id=restaurant.yelp_id,
+        geoapify_place_id=restaurant.geoapify_place_id,
         has_dedicated_gf_menu=restaurant.has_dedicated_gf_menu,
         gf_item_count=restaurant.gf_item_count,
         gluten_mentioned_on_menu=restaurant.gluten_mentioned_on_menu,
+        geoapify_gluten_free=restaurant.geoapify_gluten_free,
         created_at=restaurant.created_at,
         updated_at=restaurant.updated_at,
     )

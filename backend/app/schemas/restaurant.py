@@ -16,6 +16,7 @@ class RestaurantBase(BaseModel):
 class RestaurantCreate(RestaurantBase):
     google_place_id: str | None = None
     yelp_id: str | None = None
+    geoapify_place_id: str | None = None
 
 
 class RestaurantResponse(RestaurantBase):
@@ -23,9 +24,11 @@ class RestaurantResponse(RestaurantBase):
     slug: str
     google_place_id: str | None = None
     yelp_id: str | None = None
+    geoapify_place_id: str | None = None
     has_dedicated_gf_menu: bool = False
     gf_item_count: int = 0
     gluten_mentioned_on_menu: bool = False
+    geoapify_gluten_free: bool = False
     distance_km: float | None = None
     created_at: datetime
     updated_at: datetime
