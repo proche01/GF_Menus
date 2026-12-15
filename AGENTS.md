@@ -56,7 +56,8 @@ The PostGIS image creates system tables (tiger geocoder) that Alembic autogenera
 - **Frontend ESLint:** No `eslint.config.mjs` exists yet. `next lint` is deprecated in Next.js 15+ and requires interactive config, so it cannot be run non-interactively.
 - **Frontend TypeScript:** There are pre-existing type errors in `restaurant/[slug]/page.tsx` and `restaurant/[slug]/menu/page.tsx` (`MenuItem[]` vs `GFMenuItem[]`). `next build` fails, but `next dev` works fine.
 - **Backend tests:** Only `conftest.py` exists in `backend/tests/` with a fixture. No test files exist yet (`pytest` exits with code 5 = no tests collected).
-- **External APIs:** The backend starts without API keys, but restaurant discovery/OCR/classification require valid `GOOGLE_PLACES_API_KEY`, `YELP_API_KEY`, and `OPENAI_API_KEY` in `backend/.env`.
+- **External APIs:** The backend starts without API keys. Discovery prefers Geoapify Places with `conditions=gluten_free` when `GEOAPIFY_API_KEY` is set (~1 credit per Places lookup on free tier). Google/Yelp are optional fill-ins. OCR/classification still need `OPENAI_API_KEY`.
+- **Geoapify:** `GET https://api.geoapify.com/v2/places` with `categories=catering`, `conditions=gluten_free`, and `filter=circle:lon,lat,radiusMeters`. Richmond GF tags often need ~15–25 km radius. Keep `DISCOVERY_MAX_RESTAURANTS` low to conserve credits.
 
 ### Commands Reference
 
